@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "AuthoringMethod": {
+      "description": "실험 1의 비교 조건.",
+      "enum": [
+        "rule_baseline",
+        "llm_direct",
+        "llm_extract_then_write",
+        "human"
+      ],
+      "title": "AuthoringMethod",
+      "type": "string"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "입력 자료의 특정 위치를 가리키는 인용.",
+      "properties": {
+        "source_id": {
+          "description": "시점 잠금 저장소의 레코드 키(발표 원문, 기사 등)",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "locator": {
+          "description": "문단 번호나 문장 범위 등 원문 안의 위치",
+          "title": "Locator",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "인용한 원문 구절(검증용)",
+          "title": "Quote"
+        }
+      },
+      "required": [
+        "source_id",
+        "locator"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "citations": {
+          "description": "근거 없는 주장은 허용하지 않는다",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "minItems": 1,
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "citations"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Direction": {
+      "description": "벤치마크 업종 비중 대비 방향. 계산식의 d_s 값으로 변환된다.",
+      "enum": [
+        "overweight",
+        "neutral",
+        "underweight"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "MacroView": {
+      "additionalProperties": false,
+      "properties": {
+        "current_decision": {
+          "$ref": "#/$defs/Claim"
+        },
+        "policy_path": {
+          "$ref": "#/$defs/Claim"
+        },
+        "inflation": {
+          "$ref": "#/$defs/Claim"
+        },
+        "growth": {
+          "$ref": "#/$defs/Claim"
+        },
+        "employment": {
+          "$ref": "#/$defs/Claim"
+        },
+        "surprise_vs_expectations": {
+          "$ref": "#/$defs/Claim",
+          "description": "발표 전 컨센서스 대비 변화. 컨센서스가 없으면 '확인 불가'로 쓰고 그 사실을 인용"
+        }
+      },
+      "required": [
+        "current_decision",
+        "policy_path",
+        "inflation",
+        "growth",
+        "employment",
+        "surprise_vs_expectations"
+      ],
+      "title": "MacroView",
+      "type": "object"
+    },
+    "Operational": {
+      "additionalProperties": false,
+      "properties": {
+        "input_cutoff": {
+          "description": "입력 자료 기준시각",
+          "format": "date-time",
+          "title": "Input Cutoff",
+          "type": "string"
+        },
+        "entry_valid_until": {
+          "description": "권고 신규 진입 유효기간 끝",
+          "format": "date-time",
+          "title": "Entry Valid Until",
+          "type": "string"
+        },
+        "max_holding_trading_days": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Max Holding Trading Days",
+          "type": "integer"
+        },
+        "previous_plan_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Plan Version"
+        }
+      },
+      "required": [
+        "input_cutoff",
+        "entry_valid_until",
+        "max_holding_trading_days"
+      ],
+      "title": "Operational",
+      "type": "object"
+    },
+    "Sector": {
+      "description": "GICS 11개 업종.",
+      "enum": [
+        "energy",
+        "materials",
+        "industrials",
+        "consumer_discretionary",
+        "consumer_staples",
+        "health_care",
+        "financials",
+        "information_technology",
+        "communication_services",
+        "utilities",
+        "real_estate"
+      ],
+      "title": "Sector",
+      "type": "string"
+    },
+    "SectorView": {
+      "additionalProperties": false,
+      "properties": {
+        "sector": {
+          "$ref": "#/$defs/Sector"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "transmission": {
+          "description": "정책에서 업종으로 이어지는 경로",
+          "minLength": 1,
+          "title": "Transmission",
+          "type": "string"
+        },
+        "supporting": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Supporting",
+          "type": "array"
+        },
+        "counter_evidence": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Counter Evidence",
+          "type": "array"
+        },
+        "revision_conditions": {
+          "description": "판단을 바꿀 조건",
+          "minLength": 1,
+          "title": "Revision Conditions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sector",
+        "direction",
+        "transmission",
+        "revision_conditions"
+      ],
+      "title": "SectorView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "event_id": {
+      "description": "예: fomc-2026-12-09",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "method": {
+      "$ref": "#/$defs/AuthoringMethod"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "LLM 모델 ID(LLM 조건에서 필수)",
+      "title": "Model"
+    },
+    "prompt_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompt Version"
+    },
+    "macro": {
+      "$ref": "#/$defs/MacroView"
+    },
+    "sectors": {
+      "items": {
+        "$ref": "#/$defs/SectorView"
+      },
+      "title": "Sectors",
+      "type": "array"
+    },
+    "operational": {
+      "$ref": "#/$defs/Operational"
+    }
+  },
+  "required": [
+    "plan_id",
+    "event_id",
+    "method",
+    "macro",
+    "sectors",
+    "operational"
+  ],
+  "title": "InvestmentPlan",
+  "type": "object"
+}
