@@ -5,7 +5,10 @@ Fed FOMC 일정 페이지(https://www.federalreserve.gov/monetarypolicy/fomccale
 미 동부시간 14:00, 기자회견은 14:30에 시작한다고 가정하고 두 시각을 따로 기록한다
 (연구 설계: 성명서와 기자회견의 공개 시각을 구분).
 
-정례가 아닌 회의(``unscheduled``)와 화상 회의 공지(notation vote)는 제외한다.
+정례가 아닌 회의(``unscheduled``)와 서면 결의(notation vote)는 제외한다.
+
+일정 페이지에는 최근 약 5년과 다음 해만 있다(2026-12-18 확인: 2021~2027).
+그 이전 연도는 연도별 역사 자료 페이지에서 따로 수집해야 한다(다음 작업).
 """
 
 from __future__ import annotations
