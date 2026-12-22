@@ -15,6 +15,7 @@ LLM이 거시 발표와 기사로 업종 방향을 작성하고, 사람이 검�
 | `llmtrade.pit` | 시점 잠금 저장소. 모든 레코드에 공개·수집 시각과 버전, `as_of(t)` 뷰는 t 이후 정보를 돌려주지 않음 |
 | `llmtrade.plan.schema` | 실험 1 투자계획 양식(거시 판단, 11개 업종 방향, 인용, 운영 정보)과 검증 |
 | `llmtrade.events.fomc` | Fed 일정 페이지에서 정례 FOMC 회의와 성명서·기자회견 시각 추출 |
+| `llmtrade.quotes` | KIS 실시간 1호가 수집 서버와 시점 조회. 실행 방법은 [docs/quote-collector.md](docs/quote-collector.md) |
 | `schemas/investment_plan.schema.json` | LLM 구조화 출력에 쓰는 JSON Schema(테스트가 최신 여부 확인) |
 
 ## 개발
@@ -22,6 +23,8 @@ LLM이 거시 발표와 기사로 업종 방향을 작성하고, 사람이 검�
 ```bash
 uv venv && uv pip install -e '.[dev]'
 pytest
+
+docker compose --profile test run --rm --build test   # 도커에서 테스트
 ```
 
 실제 주문이나 계좌 연결 코드는 없다. 실험 설정은 탐색 전에 `docs/preregistration/` 에 기록한다.

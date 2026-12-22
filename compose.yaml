@@ -1,0 +1,24 @@
+services:
+  quotes:
+    build:
+      context: .
+      target: collector
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false  # 없으면 수집기가 필요한 변수를 알리고 끝난다
+    volumes:
+      - quotes:/data/quotes
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "5"}
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+
+volumes:
+  quotes:
